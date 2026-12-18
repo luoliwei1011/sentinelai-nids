@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 数据与模型（体积较大，可按 README 说明重新生成）
+data/*.txt
+data/processed.joblib
+models/*.joblib
+
+# 工具
+tools/node_modules/
+tools/package-lock.json
+paper_assets/figs/*.png
+paper/*.docx
+paper/*.pdf
+paper/formulas/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 演示视频与预览
+tools/videos/
+paper/preview/
+results/_tmp_v1/
+
+# 运行日志
+results/*.log

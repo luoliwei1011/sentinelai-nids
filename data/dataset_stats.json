@@ -1,0 +1,24 @@
+{
+  "n_train": 125973,
+  "n_test": 22544,
+  "n_raw_features": 41,
+  "n_encoded_features": 122,
+  "train_dist": {
+    "Normal": 67343,
+    "DoS": 45927,
+    "Probe": 11656,
+    "R2L": 995,
+    "U2R": 52
+  },
+  "test_dist": {
+    "Normal": 9711,
+    "DoS": 7458,
+    "Probe": 2421,
+    "R2L": 2887,
+    "U2R": 67
+  },
+  "train_attack_labels": 58630,
+  "test_attack_labels": 12833,
+  "n_attack_types": 22,
+  "test_n_attack_types": 37
+}

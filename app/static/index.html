@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SentinelAI · 智能网络入侵检测平台</title>
+<link rel="stylesheet" href="/static/css/style.css" />
+<script src="/static/js/echarts.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5l7.5 3v6.1c0 4.6-3.1 8.6-7.5 9.9-4.4-1.3-7.5-5.3-7.5-9.9V5.5l7.5-3z" stroke="#22d3ee" stroke-width="1.6" fill="rgba(34,211,238,.12)"/>
+        <path d="M8.6 12.2l2.3 2.3 4.5-4.7" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Sentinel<span>AI</span> · 智能网络入侵检测平台</h1>
+      <p>MISSA 优化 LightGBM · 特征选择与超参数联合优化 · 可解释检测</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-pill"><span class="status-dot"></span><span id="status-text">模型在线 · MISSA-LightGBM</span></div>
+    <a class="gh-link" id="gh-link" href="#" target="_blank">GitHub 仓库 ↗</a>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-page="overview" class="active">总览仪表盘</button>
+  <button data-page="detect">实时流量检测</button>
+  <button data-page="batch">批量检测分析</button>
+  <button data-page="opt">优化过程与对比</button>
+  <button data-page="about">关于系统</button>
+</nav>
+
+<main>
+  <!-- ============ 总览 ============ -->
+  <section class="page active" id="page-overview">
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">训练 / 测试样本</div>
+        <div class="value c-cyan" id="kpi-samples">--</div>
+        <div class="desc" id="kpi-samples-desc">NSL-KDD 数据集</div>
+      </div>
+      <div class="kpi">
+        <div class="label">测试集准确率 Accuracy</div>
+        <div class="value c-green" id="kpi-acc">--</div>
+        <div class="desc">KDDTest+ 独立测试集</div>
+      </div>
+      <div class="kpi">
+        <div class="label">宏平均 F1（Macro-F1）</div>
+        <div class="value c-violet" id="kpi-f1">--</div>
+        <div class="desc">五分类：Normal / DoS / Probe / R2L / U2R</div>
+      </div>
+      <div class="kpi">
+        <div class="label">特征压缩</div>
+        <div class="value c-amber" id="kpi-feat">--</div>
+        <div class="desc" id="kpi-feat-desc">原始 41 维 → 联合优化筛选</div>
+      </div>
+      <div class="kpi">
+        <div class="label">单条推理时延</div>
+        <div class="value c-cyan" id="kpi-latency">--</div>
+        <div class="desc">CPU 单样本平均预测耗时</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>数据集类别分布</h3><span class="sub">KDDTrain+ / KDDTest+</span></div>
+        <div class="chart" id="chart-dist"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>不同检测模型性能对比</h3><span class="sub">同一测试集 KDDTest+</span></div>
+        <div class="chart" id="chart-models"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>MISSA-LightGBM 混淆矩阵</h3><span class="sub">KDDTest+ · 22,544 条</span></div>
+        <div class="chart" id="chart-cm"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>优化算法收敛曲线</h3><span class="sub">5 次独立运行平均</span></div>
+        <div class="chart" id="chart-conv-overview"></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><h3>关键特征重要度 Top 12</h3><span class="sub">增益重要度</span></div>
+        <div class="chart" id="chart-imp" style="height:330px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>最优超参数组合</h3><span class="sub">MISSA 搜索得到</span></div>
+        <div class="param-grid" id="best-params"></div>
+        <div class="section-sub">联合优化目标</div>
+        <p style="font-size:12.5px;color:#c9d8f0">适应度 = 1 − 留出验证集宏平均F1 + 0.02 × (选中特征数 / 41)，同时优化特征子集、6 个 LightGBM 超参数与类别权重策略。</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>特征选择结果</h3><span class="sub" id="feat-sub">--</span></div>
+        <div class="chips" id="feat-chips" style="max-height:300px;overflow:auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 实时检测 ============ -->
+  <section class="page" id="page-detect">
+    <div class="grid-detect">
+      <div class="card">
+        <div class="card-title"><h3>流量特征输入</h3><span class="sub">41 维 NSL-KDD 连接特征</span></div>
+        <div class="btn-row" style="margin-bottom:14px">
+          <button class="btn small" data-fill="Normal">填入正常样本</button>
+          <button class="btn small" data-fill="DoS">填入 DoS 样本</button>
+          <button class="btn small" data-fill="Probe">填入 Probe 样本</button>
+          <button class="btn small" data-fill="R2L">填入 R2L 样本</button>
+          <button class="btn small" data-fill="U2R">填入 U2R 样本</button>
+        </div>
+        <div id="feature-form"></div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn primary" id="btn-predict">开始检测</button>
+          <button class="btn ghost" id="btn-clear">清空</button>
+        </div>
+      </div>
+      <div class="card" id="result-card">
+        <div class="card-title"><h3>检测结果与可解释分析</h3><span class="sub">LightGBM + TreeSHAP</span></div>
+        <div class="result-empty" id="result-empty">
+          <div class="big">⌁</div>
+          <div>在左侧填入连接特征，或点击“填入样本”后开始检测<br/>系统将输出攻击类型、置信度、风险等级与特征贡献</div>
+        </div>
+        <div id="result-body" style="display:none">
+          <div class="result-head">
+            <div class="verdict">
+              <div class="cls" id="res-label">--</div>
+              <div class="desc" id="res-desc">--</div>
+              <div style="margin-top:8px"><span class="badge" id="res-risk">--</span></div>
+            </div>
+            <div class="gauge-wrap">
+              <div id="chart-gauge" style="width:124px;height:124px"></div>
+            </div>
+          </div>
+          <div class="section-sub">各类别概率分布</div>
+          <div class="prob-list" id="prob-list"></div>
+          <div class="section-sub">特征贡献（SHAP，对预测类别的推动方向）</div>
+          <div class="chart short" id="chart-shap"></div>
+          <div class="advice" id="res-advice"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 批量检测 ============ -->
+  <section class="page" id="page-batch">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><h3>批量流量检测</h3><span class="sub">上传 CSV（41 维原始特征列）或直接使用测试集样本</span></div>
+      <div class="dropzone" id="dropzone">
+        将 CSV 文件拖拽到此处，或
+        <input type="file" id="file-input" accept=".csv" style="display:none" />
+        <button class="btn small" id="btn-choose" style="margin-left:6px">选择文件</button>
+        <span style="display:block;margin-top:6px;color:#5f7394">CSV 首行为列名，需包含 duration、protocol_type、service、flag 等 41 个字段</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" id="btn-load-test">载入 KDDTest+ 抽样（300 条）</button>
+        <button class="btn primary" id="btn-batch-run">开始批量检测</button>
+        <button class="btn ghost" id="btn-batch-export" style="display:none">导出检测结果 CSV</button>
+      </div>
+    </div>
+    <div id="batch-result" style="display:none">
+      <div class="batch-summary">
+        <div class="mini-stat"><div class="l">检测样本总数</div><div class="v" id="bs-total">0</div></div>
+        <div class="mini-stat"><div class="l">检出攻击样本</div><div class="v" style="color:var(--red)" id="bs-attack">0</div></div>
+        <div class="mini-stat"><div class="l">攻击占比</div><div class="v" style="color:var(--amber)" id="bs-ratio">0%</div></div>
+        <div class="mini-stat"><div class="l">高危类别（R2L / U2R）</div><div class="v" style="color:var(--pink)" id="bs-high">0</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><h3>检测结果分布</h3><span class="sub">按预测类别统计</span></div>
+          <div class="chart" id="chart-batch" style="height:280px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>检测明细</h3><span class="sub">最多展示前 200 条</span></div>
+          <div class="table-wrap"><table class="tbl" id="batch-table"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 优化与对比 ============ -->
+  <section class="page" id="page-opt">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>五种群智能算法收敛曲线对比</h3><span class="sub">5 次独立运行均值</span></div>
+        <div class="chart tall" id="chart-conv"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>算法寻优结果统计</h3><span class="sub">适应度越小越好</span></div>
+        <table class="tbl" id="opt-table"><thead></thead><tbody></tbody></table>
+        <div class="card-title" style="margin-top:18px"><h3>消融实验</h3><span class="sub">策略逐项叠加</span></div>
+        <table class="tbl" id="ablation-table"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h3>分类模型性能对比</h3><span class="sub">KDDTest+ 独立测试集</span></div>
+        <table class="tbl" id="clf-table"><thead></thead><tbody></tbody></table>
+        <p style="font-size:12px;color:var(--dim);margin-top:10px">注：MISSA-LightGBM 使用联合优化得到的特征子集与超参数，其余模型使用全部 122 维编码特征与默认参数。</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>MISSA 算法流程</h3><span class="sub">Tent+OBL 初始化 / 自适应权重 / t 分布变异</span></div>
+        <div class="flow" style="margin-bottom:14px">
+          <div class="node">Tent 混沌映射<br/>生成初始种群</div><span class="arrow">→</span>
+          <div class="node">反向学习 OBL<br/>精英择优</div><span class="arrow">→</span>
+          <div class="node">发现者 / 跟随者<br/>自适应权重更新</div><span class="arrow">→</span>
+          <div class="node">警戒者<br/>反捕食更新</div><span class="arrow">→</span>
+          <div class="node">t 分布变异<br/>贪婪选择</div>
+        </div>
+        <div class="section-sub">选中特征（41 维原始特征）</div>
+        <div class="chips" id="opt-feat-chips"></div>
+        <div class="section-sub">最优超参数</div>
+        <div class="param-grid" id="opt-params"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section class="page" id="page-about">
+    <div class="about-grid">
+      <div class="card">
+        <div class="card-title"><h3>项目简介</h3></div>
+        <p>SentinelAI 是一个面向网络入侵检测的智能分析平台，面向 NSL-KDD 数据集的五分类任务（Normal、DoS、Probe、R2L、U2R）。系统以多策略改进麻雀搜索算法（MISSA）对 LightGBM 的特征子集与超参数进行联合优化，并结合 TreeSHAP 给出单条流量的可解释检测结论。</p>
+        <p>项目包含算法实验代码、模型训练脚本、FastAPI 后端与可视化前端，可通过一条命令启动本地服务。</p>
+        <div class="tech-chips">
+          <span>Python 3.13</span><span>LightGBM 4.7</span><span>scikit-learn</span><span>FastAPI</span><span>ECharts 5</span><span>NSL-KDD</span>
+        </div>
+        <div class="section-sub">启动方式</div>
+        <pre style="background:rgba(7,13,25,.6);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;color:#a5f3fc;overflow:auto">pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</pre>
+      </div>
+      <div class="card">
+        <div class="card-title"><h3>方法要点</h3></div>
+        <ul>
+          <li><b>联合编码：</b>41 个原始特征选择位 + 6 个 LightGBM 超参数 + 1 个类别权重位，共 48 维，映射到 [0,1] 空间统一搜索。</li>
+          <li><b>MISSA 改进：</b>Tent 混沌映射与反向学习初始化；非线性自适应权重平衡探索与开发；自适应 t 分布变异与贪婪选择帮助跳出局部最优。</li>
+          <li><b>适应度设计：</b>2 折交叉验证宏平均 F1 与特征规模惩罚项，适应类别极度不平衡的入侵检测场景。</li>
+          <li><b>可解释性：</b>基于 LightGBM 内置 TreeSHAP 计算单样本特征贡献，辅助安全分析人员理解告警依据。</li>
+          <li><b>工程实现：</b>优化实验、最终模型评估与在线服务解耦，前端零外部依赖，可离线演示。</li>
+        </ul>
+        <div class="section-sub">参考论文</div>
+        <p style="font-size:12px;color:var(--muted)">[1] Xue J, Shen B. A novel swarm intelligence optimization approach: sparrow search algorithm. Systems Science &amp; Control Engineering, 2020, 8(1): 22-34.<br/>
+        [2] Ke G, et al. LightGBM: a highly efficient gradient boosting decision tree. NeurIPS, 2017.<br/>
+        [3] Tavallaee M, et al. A detailed analysis of the KDD CUP 99 data set. IEEE CISDA, 2009.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>SentinelAI · 《人工智能》期末课程论文配套系统 · 数据来源：NSL-KDD</footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

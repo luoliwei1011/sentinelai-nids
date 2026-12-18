@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; color: #1f2937; }
+  .fig { width: 1400px; padding: 26px 30px; background: #fff; }
+  .title { font-size: 22px; font-weight: 700; color: #0f2a4a; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+  .title::before { content: ""; width: 6px; height: 22px; background: #2563eb; border-radius: 3px; }
+
+  /* ---------- fig1 framework ---------- */
+  .fw { display: grid; grid-template-columns: 300px 60px 1fr 60px 300px; align-items: stretch; gap: 0; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .box { border: 1.6px solid #93c5fd; background: #f0f7ff; border-radius: 12px; padding: 12px 14px; }
+  .box h4 { font-size: 16px; color: #1d4ed8; margin-bottom: 6px; }
+  .box p { font-size: 13.5px; line-height: 1.6; color: #334155; }
+  .box.green { border-color: #86efac; background: #f0fdf4; }
+  .box.green h4 { color: #15803d; }
+  .box.violet { border-color: #c4b5fd; background: #f5f3ff; }
+  .box.violet h4 { color: #6d28d9; }
+  .box.amber { border-color: #fcd34d; background: #fffbeb; }
+  .box.amber h4 { color: #b45309; }
+  .box.plain { border-color: #cbd5e1; background: #f8fafc; }
+  .box.plain h4 { color: #334155; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .arrow svg { width: 44px; height: 28px; }
+  .stage-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e0e7ff; color: #3730a3; margin-bottom: 8px; font-weight: 600; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .kv div { background: #fff; border: 1px solid #dbeafe; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; text-align: center; color: #1e40af; }
+  .sub { font-size: 12.5px; color: #64748b; margin-top: 6px; }
+  .formula { font-family: "Cambria Math", "Times New Roman", serif; font-size: 14.5px; color: #0f172a; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 6px 10px; margin-top: 8px; text-align: center; }
+
+  /* ---------- fig2 flowchart ---------- */
+  .flow-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .fbox { width: 720px; text-align: center; border-radius: 12px; padding: 11px 16px; font-size: 15px; border: 1.6px solid #93c5fd; background: #f0f7ff; color: #1e3a8a; position: relative; }
+  .fbox.start { width: 220px; border-radius: 999px; background: #dbeafe; font-weight: 700; }
+  .fbox.end { width: 420px; border-radius: 999px; background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700; }
+  .fbox.opt { border-color: #c4b5fd; background: #f5f3ff; color: #4c1d95; }
+  .fbox.dec { width: 480px; border-color: #fcd34d; background: #fffbeb; color: #92400e; border-radius: 10px; }
+  .fbox b { font-weight: 700; }
+  .fbox .tag { display: inline-block; font-size: 11.5px; color: #fff; background: #6366f1; border-radius: 6px; padding: 2px 8px; margin-right: 8px; vertical-align: 1px; }
+  .vline { width: 2px; height: 20px; background: #94a3b8; position: relative; }
+  .vline::after { content: ""; position: absolute; left: -4px; bottom: -1px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #94a3b8; }
+  .loop-label { font-size: 12.5px; color: #b45309; margin-left: 8px; }
+  .branch { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #64748b; }
+
+  /* ---------- fig3 system architecture ---------- */
+  .arch { display: flex; flex-direction: column; gap: 12px; }
+  .layer { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: stretch; }
+  .layer-name { border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; letter-spacing: 1px; }
+  .l1 { background: #2563eb; } .l2 { background: #7c3aed; } .l3 { background: #0891b2; } .l4 { background: #059669; }
+  .layer-body { display: grid; gap: 10px; }
+  .lbody-4 { grid-template-columns: repeat(4, 1fr); }
+  .lbody-3 { grid-template-columns: repeat(3, 1fr); }
+  .lbody-2 { grid-template-columns: repeat(2, 1fr); }
+  .mod { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #f8fafc; font-size: 13.5px; color: #334155; line-height: 1.55; }
+  .mod b { display: block; color: #0f172a; font-size: 14px; margin-bottom: 3px; }
+  .conn { text-align: center; font-size: 12.5px; color: #64748b; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ================= 图1 方法总体框架 ================= -->
+<div class="fig" id="fig-framework">
+  <div class="title">MISSA-LightGBM 网络入侵检测方法总体框架</div>
+  <div class="fw">
+    <div class="col">
+      <div class="box">
+        <span class="stage-tag">数据层</span>
+        <h4>NSL-KDD 数据集</h4>
+        <p>KDDTrain+ 125,973 条<br/>KDDTest+ 22,544 条<br/>41 维原始特征 · 39 类攻击标签</p>
+      </div>
+      <div class="box plain">
+        <h4>预处理</h4>
+        <p>攻击标签归并为 Normal / DoS / Probe / R2L / U2R 五类；3 个类别特征独热编码，得到 122 维特征向量。</p>
+      </div>
+      <div class="box plain">
+        <h4>类别感知适应度子集</h4>
+        <p>保留全部 U2R 样本，上采样 R2L 与 Probe，分层划分为 10,000 训练 / 10,000 验证。</p>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 44 28"><path d="M2 14 H34" stroke="#64748b" stroke-width="2.4"/><path d="M32 6 L42 14 L32 22 Z" fill="#64748b"/></svg></div>
+    <div class="col">
+      <div class="box violet">
+        <span class="stage-tag" style="background:#ede9fe;color:#5b21b6">MISSA 联合优化（外层）</span>
+        <h4>48 维连续搜索空间编码</h4>
+        <div class="kv">
+          <div>41 位 特征选择掩码</div><div>num_leaves</div>
+          <div>min_child_samples</div><div>feature_fraction</div>
+          <div>bagging_fraction</div><div>lambda_l2</div>
+          <div>learning_rate</div><div>class_weight 策略</div>
+        </div>
+      </div>
+      <div class="box violet">
+        <h4>三项改进策略</h4>
+        <p>① Tent 混沌映射 + 反向学习（OBL）初始化<br/>② 非线性自适应权重 w(t) 更新发现者 / 跟随者<br/>③ 自适应 t 分布变异 + 贪婪选择</p>
+      </div>
+      <div class="box amber">
+        <h4>适应度函数（内层 LightGBM）</h4>
+        <div class="formula">f(x) = 1 − MacroF1<sub>val</sub>(x) + 0.02 × N<sub>sel</sub>(x) / 41</div>
+        <p class="sub">每个个体解码为特征子集与超参数 → 训练 LightGBM → 验证集宏平均 F1</p>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 44 28"><path d="M2 14 H34" stroke="#64748b" stroke-width="2.4"/><path d="M32 6 L42 14 L32 22 Z" fill="#64748b"/></svg></div>
+    <div class="col">
+      <div class="box green">
+        <span class="stage-tag" style="background:#dcfce7;color:#166534">输出与应用</span>
+        <h4>最优个体解码</h4>
+        <p>最优特征子集（41 → N 维原始特征）<br/>最优 LightGBM 超参数组合<br/>类别权重策略</p>
+      </div>
+      <div class="box green">
+        <h4>最终模型训练与评估</h4>
+        <p>在全量 KDDTrain+ 上重训，使用 KDDTest+ 独立测试集评估 Accuracy、Macro-F1、误报率与漏报率。</p>
+      </div>
+      <div class="box green">
+        <h4>可解释检测系统</h4>
+        <p>FastAPI 后端 + ECharts 前端；实时检测、批量检测、TreeSHAP 特征贡献、优化过程可视化。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 图2 MISSA 流程图 ================= -->
+<div class="fig" id="fig-flowchart" style="width:900px">
+  <div class="title">MISSA 算法流程</div>
+  <div class="flow-wrap">
+    <div class="fbox start">开始</div>
+    <div class="vline"></div>
+    <div class="fbox"><b>初始化：</b>种群规模 N=20，最大迭代 T=30，发现者比例 20%，警戒者比例 10%，预警阈值 ST=0.8</div>
+    <div class="vline"></div>
+    <div class="fbox opt"><span class="tag">策略1</span><b>Tent 混沌映射</b>生成 N 个个体 → 反向学习生成 N 个反向个体 → 评估 2N 个个体并择优保留 N 个</div>
+    <div class="vline"></div>
+    <div class="fbox">解码个体为特征子集与超参数，训练 LightGBM，计算适应度并排序，记录当前最优与最差个体</div>
+    <div class="vline"></div>
+    <div class="fbox opt"><span class="tag">策略2</span><b>发现者更新：</b>R2 &lt; ST 时按 X·exp(−i/(αT)) 并乘以自适应权重 w(t)；否则随机游走</div>
+    <div class="vline"></div>
+    <div class="fbox">跟随者更新：适应度较差的个体向最优位置靠拢（引入 w(t) 调节步长），其余个体向全局最优随机跟随</div>
+    <div class="vline"></div>
+    <div class="fbox">警戒者更新：随机选取 10% 个体，按当前适应度与最优 / 最差适应度的关系执行反捕食扰动</div>
+    <div class="vline"></div>
+    <div class="fbox opt"><span class="tag">策略3</span><b>自适应 t 分布变异：</b>对当前最优个体施加自由度为 df = 1 + t 的 t 分布扰动，贪婪保留更优解</div>
+    <div class="vline"></div>
+    <div class="fbox">边界裁剪至 [0, 1]，评估种群适应度并更新全局最优解</div>
+    <div class="vline"></div>
+    <div class="fbox dec">是否达到最大迭代次数 T ？<div style="font-size:12.5px;color:#64748b;margin-top:3px">否：t ← t + 1，返回发现者更新　｜　是：输出最优个体</div></div>
+    <div class="vline"></div>
+    <div class="fbox end">输出最优个体（特征子集 + 超参数）</div>
+  </div>
+</div>
+
+<!-- ================= 图3 系统架构 ================= -->
+<div class="fig" id="fig-arch" style="width:1400px">
+  <div class="title">SentinelAI 系统总体架构</div>
+  <div class="arch">
+    <div class="layer">
+      <div class="layer-name l1">展示层</div>
+      <div class="layer-body lbody-4">
+        <div class="mod"><b>总览仪表盘</b>数据集分布、模型性能对比、混淆矩阵、收敛曲线、特征重要度</div>
+        <div class="mod"><b>实时流量检测</b>41 维特征表单、样本一键填充、概率分布、SHAP 贡献图、处置建议</div>
+        <div class="mod"><b>批量检测分析</b>CSV 上传 / 测试集抽样、结果汇总环图、明细表、CSV 导出</div>
+        <div class="mod"><b>优化过程与对比</b>五种算法收敛曲线、寻优统计、消融实验、特征选择结果</div>
+      </div>
+    </div>
+    <div class="conn">▲ HTTP / JSON ▼</div>
+    <div class="layer">
+      <div class="layer-name l2">服务层</div>
+      <div class="layer-body lbody-4">
+        <div class="mod"><b>GET /api/overview</b>实验与模型元数据、图表数据</div>
+        <div class="mod"><b>POST /api/predict</b>单条检测 + TreeSHAP 特征贡献</div>
+        <div class="mod"><b>POST /api/batch</b>测试集抽样批量检测</div>
+        <div class="mod"><b>POST /api/batch/file</b>CSV 上传批量检测与导出</div>
+      </div>
+    </div>
+    <div class="conn">▲ 模型推理 ▼</div>
+    <div class="layer">
+      <div class="layer-name l3">模型层</div>
+      <div class="layer-body lbody-3">
+        <div class="mod"><b>特征编码器</b>类别字典 + 原始特征到 122 维独热列的映射</div>
+        <div class="mod"><b>MISSA-LightGBM 模型</b>最优特征子集 + 最优超参数，joblib 持久化</div>
+        <div class="mod"><b>解释模块</b>LightGBM 内置 pred_contrib 输出按原始特征聚合的 SHAP 值</div>
+      </div>
+    </div>
+    <div class="conn">▲ 离线训练产物 ▼</div>
+    <div class="layer">
+      <div class="layer-name l4">离线实验层</div>
+      <div class="layer-body lbody-4">
+        <div class="mod"><b>数据预处理</b>NSL-KDD 解析、标签归并、独热编码</div>
+        <div class="mod"><b>MISSA 联合优化</b>PSO / GWO / WOA / SSA / MISSA 对比与消融</div>
+        <div class="mod"><b>训练与评估</b>早停确定树数、全量重训、KDDTest+ 评估</div>
+        <div class="mod"><b>基线对比</b>DT / NB / SVM / RF / 默认 LightGBM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
