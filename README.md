@@ -1,6 +1,8 @@
 # SentinelAI：基于多策略改进麻雀搜索算法与 LightGBM 的网络入侵检测系统
 
 > 《人工智能》选修课期末课程论文配套项目 · 华南农业大学 数学与信息学院（软件学院）
+>
+> 代码仓库：<https://github.com/luoliwei1011/sentinelai-nids>
 
 SentinelAI 是一个面向网络入侵检测（NSL-KDD 五分类：Normal / DoS / Probe / R2L / U2R）的算法研究 + 全栈系统实现。
 项目提出 **MISSA（多策略改进麻雀搜索算法）**，将 **特征子集选择** 与 **LightGBM 超参数 / 类别权重** 编码到同一 48 维连续搜索空间进行联合优化，

@@ -292,7 +292,7 @@ def _find_para(doc, prefix, limit=20):
     raise ValueError("cover paragraph not found: " + prefix)
 
 
-def fill_cover(doc, title, github="https://github.com/your-id/sentinelai-nids", journal="《信息网络安全》（北大核心）"):
+def fill_cover(doc, title, github="https://github.com/luoliwei1011/sentinelai-nids", journal="《信息网络安全》（北大核心）"):
     paras = list(doc.paragraphs)
     # 标题
     p3 = paras[3]
